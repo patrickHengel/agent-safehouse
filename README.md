@@ -137,3 +137,34 @@ Safehouse is specifically tailored for macOS (`sandbox-exec`). For developers lo
 - **[nono.sh](https://nono.sh)** — Landlock plus seccomp-notify sandboxing with privilege elevation without restart.
 - **[sandlock](https://github.com/multikernel/sandlock)** — Pure-Python sandbox combining Landlock, seccomp-bpf and seccomp user notification; no root, containers or C compiler needed.
 - **[isolated-agent](https://github.com/simonholt/isolated-agent)** — Minimalist helper for isolating a single agent run.
+
+
+## JVM Tuning
+
+### Recommended Flags (Java 21, Production)
+```
+-XX:+UseG1GC
+-XX:MaxGCPauseMillis=200
+-Xms2g -Xmx2g
+-XX:+AlwaysPreTouch
+-XX:+UseStringDeduplication
+-XX:+EnableDynamicAgentLoading
+-Djava.security.egd=file:/dev/urandom
+```
+
+### Heap Sizing Rule
+```
+Heap = Container memory limit * 0.7
+# For a 4G container → Heap = 2.8G
+```
+
+### Garbage Collector Choice
+| GC | Best For | Pause | Throughput |
+|----|----------|-------|------------|
+| **G1** | General-purpose (default since JDK 9) | ⭐⭐⭐ | ⭐⭐⭐ |
+| ZGC | Ultra-low pause (<10ms) | ⭐⭐⭐⭐⭐ | ⭐⭐ |
+| Parallel | Batch jobs | ⭐ | ⭐⭐⭐⭐⭐ |
+| Shenandoah | Low-pause alternative to ZGC | ⭐⭐⭐⭐ | ⭐⭐⭐ |
+
+### Observe GC
+Add to flags: `-Xlog:gc*:file=gc.log:time,uptime,level,tags`
